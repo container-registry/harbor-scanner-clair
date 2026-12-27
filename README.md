@@ -245,6 +245,10 @@ the database or hold `CREATE` on its schema. Either grant it, or create the tabl
 DDL in `pkg/persistence/postgres/store.go` and grant the role `SELECT, INSERT, UPDATE, DELETE` on
 it.
 
+**You want OS packages only.** Leave `osv` out of Clair's `updaters.sets`. It is the only source of
+Go, Python, Node, Java and Ruby advisories, so without it no such finding appears. Clair still
+indexes those packages, and the setting covers every image that Clair scans.
+
 **Scans fail with `[unsupported_os]`.** Clair read the image's OS packages but has no advisories for
 that distribution. Fedora and CentOS Stream are the usual cases: Clair has no Fedora data, and it
 matches Red Hat content by repository, and the CentOS Stream 10 bootc image records none. The empty
