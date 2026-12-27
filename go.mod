@@ -1,6 +1,6 @@
 module github.com/container-registry/harbor-scanner-clair
 
-go 1.27.1
+go 1.27.5
 
 require (
 	github.com/caarlos0/env/v6 v6.10.1

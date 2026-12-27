@@ -15,7 +15,7 @@ Clair v4 inverts the Clair 2.x adapter model: the adapter posts one manifest des
 the layers live and which header fetches them, and Clair pulls the blobs itself. The adapter
 never touches Clair's database, and Clair needs network access to the registry.
 
-Module: `github.com/container-registry/harbor-scanner-clair`, go directive `1.27.1`.
+Module: `github.com/container-registry/harbor-scanner-clair`, go directive `1.27.5`.
 
 ## Build & Test Commands
 
