@@ -245,6 +245,11 @@ the database or hold `CREATE` on its schema. Either grant it, or create the tabl
 DDL in `pkg/persistence/postgres/store.go` and grant the role `SELECT, INSERT, UPDATE, DELETE` on
 it.
 
+**Scans fail with `[unsupported_os]`.** Clair read the image's OS packages but has no advisories for
+that distribution. Fedora and CentOS Stream are the usual cases: Clair has no Fedora data, and it
+matches Red Hat content by repository, and the CentOS Stream 10 bootc image records none. The empty
+answer would look like a clean image, so the adapter fails the scan. Use another scanner for these images.
+
 **Scans fail with `[unscannable_layer]`.** The artifact is not an image Clair can index: a cosign
 signature, an SBOM attestation, or a Windows image with foreign layers. Harbor scans these because
 they are artifacts in the repository; the failure is correct.

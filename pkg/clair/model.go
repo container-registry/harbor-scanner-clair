@@ -42,15 +42,31 @@ type IndexReport struct {
 	Err          string `json:"err"`
 }
 
-// VulnerabilityReport is likewise partial. distributions, environments and
-// repository are not decoded, because the transformer reads the distribution
-// from the vulnerability's own distribution field.
+// VulnerabilityReport is likewise partial. The transformer reads the
+// distribution from the vulnerability's own distribution field; environments
+// and repository are decoded only for HasUnmatchableOS.
 type VulnerabilityReport struct {
 	ManifestHash           string                       `json:"manifest_hash"`
 	Packages               map[string]*Package          `json:"packages"`
 	Vulnerabilities        map[string]*Vulnerability    `json:"vulnerabilities"`
 	PackageVulnerabilities map[string][]string          `json:"package_vulnerabilities"`
 	Enrichments            map[string][]json.RawMessage `json:"enrichments"`
+	Environments           map[string][]Environment     `json:"environments"`
+	Repositories           map[string]*Repository       `json:"repository"`
+}
+
+// Environment says where a package was found and what it was attributed to.
+type Environment struct {
+	// PackageDB is "<kind>:<path>" for rpm and the language detectors, and a
+	// bare path for dpkg and apk.
+	PackageDB      string   `json:"package_db"`
+	DistributionID string   `json:"distribution_id"`
+	RepositoryIDs  []string `json:"repository_ids"`
+}
+
+type Repository struct {
+	Name string `json:"name"`
+	Key  string `json:"key"`
 }
 
 type Package struct {

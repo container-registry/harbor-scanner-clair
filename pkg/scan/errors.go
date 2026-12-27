@@ -26,6 +26,9 @@ const (
 	// CategoryUnscannable is an artifact Clair cannot index: an index, zero
 	// layers, or a layer that is not a tarball.
 	CategoryUnscannable Category = "unscannable_layer"
+	// CategoryUnsupportedOS is an image whose OS packages Clair indexed but has
+	// no advisories for.
+	CategoryUnsupportedOS Category = "unsupported_os"
 	// CategoryClairRequest is an unexpected Clair status or an undecodable body.
 	CategoryClairRequest Category = "clair_request"
 	// CategoryClairIndex is an IndexError, a report that is not successful, or a

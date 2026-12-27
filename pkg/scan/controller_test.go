@@ -112,6 +112,40 @@ func newController(t *testing.T, reg *fakeRegistry, cl *fakeClair) (Controller, 
 	return NewController(store, cl, reg, harbor.ClairScanner()), store
 }
 
+func TestController_ScanUnsupportedOS(t *testing.T) {
+	unmatched := map[string][]clair.Environment{"1": {{PackageDB: "sqlite:usr/share/rpm"}}}
+	packages := map[string]*clair.Package{"1": {ID: "1", Name: "bash", Version: "5.3.0-2.fc45"}}
+
+	t.Run("an empty report fails instead of reading as clean", func(t *testing.T) {
+		cl := &fakeClair{indexReport: finishedIndexReport(), report: &clair.VulnerabilityReport{
+			Packages: packages, Environments: unmatched,
+		}}
+		controller, store := newController(t, &fakeRegistry{manifest: testManifest()}, cl)
+
+		require.NoError(t, controller.Scan(context.Background(), testJobID, testScanRequest()))
+
+		got, err := store.Get(context.Background(), testJobID)
+		require.NoError(t, err)
+		assert.Equal(t, job.Failed, got.Status)
+		assert.Contains(t, got.Error, "[unsupported_os]")
+	})
+
+	t.Run("a report with findings is kept", func(t *testing.T) {
+		cl := &fakeClair{indexReport: finishedIndexReport(), report: &clair.VulnerabilityReport{
+			Packages: packages, Environments: unmatched,
+			Vulnerabilities:        map[string]*clair.Vulnerability{"9": {ID: "9", Name: "GO-2026-1", NormalizedSeverity: "High"}},
+			PackageVulnerabilities: map[string][]string{"1": {"9"}},
+		}}
+		controller, store := newController(t, &fakeRegistry{manifest: testManifest()}, cl)
+
+		require.NoError(t, controller.Scan(context.Background(), testJobID, testScanRequest()))
+
+		got, err := store.Get(context.Background(), testJobID)
+		require.NoError(t, err)
+		assert.Equal(t, job.Finished, got.Status)
+	})
+}
+
 func TestController_Scan(t *testing.T) {
 	reg := &fakeRegistry{manifest: testManifest()}
 	cl := &fakeClair{
