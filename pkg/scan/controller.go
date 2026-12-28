@@ -30,6 +30,8 @@ import (
 // ScanJobTTL before 404ing.
 const statusWriteTimeout = 10 * time.Second
 
+var errUnsupportedOS = errors.New("clair found OS packages but has no vulnerability data for this distribution, so the result is unknown, not clean")
+
 // clairClient is the subset of the Clair API one scan needs. It is a local
 // interface so the client behind it can be replaced without touching the
 // orchestration.
@@ -155,6 +157,16 @@ func (c *controller) scan(ctx context.Context, jobID string, req harbor.ScanRequ
 	vulnerabilityReport, err := c.clair.VulnerabilityReport(ctx, req.Artifact.Digest)
 	if err != nil {
 		return fail("getting the vulnerability report", err)
+	}
+
+	// An empty report for an OS Clair has no advisories for is not a clean one.
+	// With findings the report stays useful, so only the empty case fails.
+	if len(vulnerabilityReport.PackageVulnerabilities) == 0 && vulnerabilityReport.HasUnmatchableOS() {
+		return &Error{
+			Category: CategoryUnsupportedOS,
+			Detail:   "matching the OS packages",
+			Cause:    errUnsupportedOS,
+		}
 	}
 
 	report := c.transformer.Transform(req.Artifact, c.scanner, vulnerabilityReport)

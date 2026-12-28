@@ -4,7 +4,7 @@
 # and down with `task compose:up` and `task compose:down`.
 #
 # CLAIR_VERSION, CLAIR_POSTGRES_VERSION, ALPINE_BASE_IMAGE_VERSION and
-# LPROBE_VERSION come from versions.env, which the Taskfile loads as dotenv and
+# the HEALTHPROBE_* pins come from versions.env, which the Taskfile loads as dotenv and
 # exports into every task environment. Running `docker compose` here by hand
 # without those variables set leaves the image tags empty.
 #
@@ -108,7 +108,8 @@ services:
       dockerfile: Dockerfile
       args:
         ALPINE_BASE_IMAGE_VERSION: ${ALPINE_BASE_IMAGE_VERSION}
-        LPROBE_VERSION: ${LPROBE_VERSION}
+        HEALTHPROBE_VERSION: ${HEALTHPROBE_VERSION}
+        HEALTHPROBE_DIGEST: ${HEALTHPROBE_DIGEST}
     depends_on:
       clair:
         condition: service_healthy
@@ -132,7 +133,7 @@ services:
       # readiness reaches through to Clair's matcher, a container that is
       # serving correctly still answers 503 for the minutes the first
       # vulnerability update takes, and `up --wait` would time out on it.
-      test: ["CMD", "/lprobe", "-port", "8080", "-endpoint", "/probe/healthy"]
+      test: ["CMD", "/healthprobe", "-port", "8080", "-endpoint", "/probe/healthy"]
       interval: 3s
       timeout: 3s
       retries: 20
